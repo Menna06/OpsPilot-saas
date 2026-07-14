@@ -5,7 +5,6 @@ import random
 BASE_URL = "http://localhost:8000"
 
 def run_test():
-    # Use a random number so we don't get "Email already exists" errors
     rand_id = random.randint(1000, 9999)
     email = f"testadmin{rand_id}@example.com"
     password = "StrongPassword123!"

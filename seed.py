@@ -3,7 +3,6 @@ import random
 from datetime import datetime, timedelta
 from faker import Faker
 
-# Setup environment to load the app modules
 os.environ["DATABASE_URL"] = "postgresql://opspilot_user:securepassword@localhost:5432/opspilot"
 
 from app.db.database import SessionLocal, engine, Base
@@ -17,7 +16,7 @@ from app.core.security import get_password_hash
 fake = Faker()
 
 def seed_database():
-    # Ensure tables exist
+    Base.metadata.drop_all(bind=engine)
     Base.metadata.create_all(bind=engine)
     
     db = SessionLocal()
@@ -25,27 +24,26 @@ def seed_database():
     try:
         print("Seeding database...")
         
-        # 1. Create Tenants
-        tenant1 = Tenant(name="Acme HVAC Solutions", subdomain="acmehvac")
-        tenant2 = Tenant(name="Apex Plumbing Pros", subdomain="apexplumbing")
+        tenant1 = Tenant(name="Acme HVAC Solutions")
+        tenant2 = Tenant(name="Apex Plumbing Pros")
         db.add_all([tenant1, tenant2])
         db.commit()
         db.refresh(tenant1)
         db.refresh(tenant2)
         print("Created Tenants.")
 
-        # 2. Create Users
         users = []
         for tenant in [tenant1, tenant2]:
+            domain = tenant.name.split()[0].lower()
             admin = User(
-                email=f"admin@{tenant.subdomain}.com",
+                email=f"admin@{domain}.com",
                 hashed_password=get_password_hash("password123"),
                 full_name=f"{tenant.name} Admin",
                 role=UserRole.admin,
                 tenant_id=tenant.id
             )
             dispatcher = User(
-                email=f"dispatcher@{tenant.subdomain}.com",
+                email=f"dispatcher@{domain}.com",
                 hashed_password=get_password_hash("password123"),
                 full_name=f"{tenant.name} Dispatcher",
                 role=UserRole.dispatcher,
@@ -56,39 +54,30 @@ def seed_database():
         db.commit()
         print("Created Users.")
 
-        # 3. Create Customers
         customers = []
         for tenant in [tenant1, tenant2]:
             for _ in range(15):
                 customer = Customer(
                     tenant_id=tenant.id,
-                    first_name=fake.first_name(),
-                    last_name=fake.last_name(),
+                    name=fake.name(),
                     email=fake.email(),
-                    phone_number=fake.phone_number(),
-                    address=fake.street_address(),
-                    city=fake.city(),
-                    state=fake.state_abbr(),
-                    zip_code=fake.zipcode()
+                    phone=fake.phone_number(),
+                    address=fake.address()
                 )
                 customers.append(customer)
         db.add_all(customers)
         db.commit()
         print("Created Customers.")
 
-        # Refresh customers to get their IDs
         for c in customers:
             db.refresh(c)
 
-        # 4. Create Jobs
         jobs = []
         for customer in customers:
-            # Create 1-3 jobs per customer
             num_jobs = random.randint(1, 3)
             for _ in range(num_jobs):
                 status = random.choice(list(JobStatus))
                 
-                # Random schedule in the past month or next week
                 scheduled_date = datetime.now() + timedelta(days=random.randint(-30, 7))
                 
                 job = Job(
@@ -107,11 +96,9 @@ def seed_database():
         for j in jobs:
             db.refresh(j)
 
-        # 5. Create Invoices for completed jobs
         invoices = []
         for job in jobs:
             if job.status == JobStatus.completed:
-                # 80% chance of invoice
                 if random.random() < 0.8:
                     invoice = Invoice(
                         tenant_id=job.tenant_id,
