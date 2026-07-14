@@ -5,6 +5,7 @@ from faker import Faker
 
 os.environ["DATABASE_URL"] = "postgresql://opspilot_user:securepassword@localhost:5432/opspilot"
 
+from sqlalchemy import text
 from app.db.database import SessionLocal, engine, Base
 from app.models.tenant import Tenant
 from app.models.user import User, UserRole
@@ -16,10 +17,11 @@ from app.core.security import get_password_hash
 fake = Faker()
 
 def seed_database():
-    Base.metadata.drop_all(bind=engine)
-    Base.metadata.create_all(bind=engine)
-    
     db = SessionLocal()
+    
+    # Truncate all tables to start fresh without destroying the Alembic schema
+    db.execute(text("TRUNCATE TABLE tenants CASCADE;"))
+    db.commit()
     
     try:
         print("Seeding database...")
