@@ -2,12 +2,13 @@ import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { Building, User, Mail, Lock, ArrowRight, Loader2, Plane } from 'lucide-react';
 import apiClient from '../api/client';
+import background from '../assets/background.png';
 
 export default function Register() {
   const [formData, setFormData] = useState({
     company_name: '',
     email: '',
-    username: '',
+    full_name: '',
     password: ''
   });
   const [loading, setLoading] = useState(false);
@@ -15,13 +16,29 @@ export default function Register() {
   
   const navigate = useNavigate();
 
+  // Password Validation Regex: At least 1 uppercase, 1 lowercase, 1 number, 1 symbol, min 8 chars
+  const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[\W_]).{8,}$/;
+
   const handleRegister = async (e) => {
     e.preventDefault();
-    setLoading(true);
     setError(null);
 
+    if (!passwordRegex.test(formData.password)) {
+      setError('Password must be at least 8 characters long and contain at least one uppercase letter, one lowercase letter, one number, and one symbol.');
+      return;
+    }
+
+    setLoading(true);
+
     try {
-      await apiClient.post('/auth/register', formData);
+      const payload = {
+        company_name: formData.company_name,
+        full_name: formData.full_name,
+        email: formData.email,
+        password: formData.password,
+      };
+
+      await apiClient.post('/auth/register', payload);
       navigate('/login');
     } catch (err) {
       setError(err.response?.data?.detail || 'Registration failed');
@@ -35,11 +52,11 @@ export default function Register() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-slate-50 relative overflow-hidden py-12">
-      {/* Decorative background blobs */}
-      <div className="absolute top-0 -left-4 w-72 h-72 bg-blue-400 rounded-full mix-blend-multiply filter blur-xl opacity-20 animate-blob"></div>
-      <div className="absolute top-0 -right-4 w-72 h-72 bg-purple-400 rounded-full mix-blend-multiply filter blur-xl opacity-20 animate-blob animation-delay-2000"></div>
-      <div className="absolute -bottom-8 left-20 w-72 h-72 bg-indigo-400 rounded-full mix-blend-multiply filter blur-xl opacity-20 animate-blob animation-delay-4000"></div>
+    <div 
+      className="min-h-screen flex items-center justify-center relative overflow-hidden py-12"
+      style={{ backgroundImage: `url(${background})`, backgroundSize: 'cover', backgroundPosition: 'center' }}
+    >
+      <div className="absolute inset-0 bg-black/10 backdrop-blur-sm"></div>
 
       <div className="glass w-full max-w-md p-8 rounded-2xl shadow-xl relative z-10">
         <div className="text-center mb-8">
@@ -47,11 +64,11 @@ export default function Register() {
             <Plane size={32} className="transform -rotate-45" />
           </div>
           <h2 className="text-3xl font-bold text-slate-800 tracking-tight">Onboard Company</h2>
-          <p className="text-slate-500 mt-2">Get your team in the air</p>
+          <p className="text-slate-600 mt-2 font-medium">Get your team in the air</p>
         </div>
 
         {error && (
-          <div className="bg-red-50 text-red-600 p-3 rounded-lg text-sm mb-6 border border-red-100 animate-pulse">
+          <div className="bg-red-50 text-red-600 p-3 rounded-lg text-sm mb-6 border border-red-200 shadow-sm animate-pulse">
             {error}
           </div>
         )}
@@ -67,7 +84,7 @@ export default function Register() {
                 type="text"
                 name="company_name"
                 required
-                className="block w-full pl-10 pr-3 py-2.5 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white/50 backdrop-blur-sm transition-all"
+                className="block w-full pl-10 pr-3 py-2.5 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white/70 backdrop-blur-md transition-all"
                 placeholder="Acme Plumbing"
                 value={formData.company_name}
                 onChange={handleChange}
@@ -83,11 +100,11 @@ export default function Register() {
               </div>
               <input
                 type="text"
-                name="username"
+                name="full_name"
                 required
-                className="block w-full pl-10 pr-3 py-2.5 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white/50 backdrop-blur-sm transition-all"
+                className="block w-full pl-10 pr-3 py-2.5 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white/70 backdrop-blur-md transition-all"
                 placeholder="Jane Doe"
-                value={formData.username}
+                value={formData.full_name}
                 onChange={handleChange}
               />
             </div>
@@ -103,7 +120,7 @@ export default function Register() {
                 type="email"
                 name="email"
                 required
-                className="block w-full pl-10 pr-3 py-2.5 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white/50 backdrop-blur-sm transition-all"
+                className="block w-full pl-10 pr-3 py-2.5 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white/70 backdrop-blur-md transition-all"
                 placeholder="jane@acme.com"
                 value={formData.email}
                 onChange={handleChange}
@@ -121,12 +138,13 @@ export default function Register() {
                 type="password"
                 name="password"
                 required
-                className="block w-full pl-10 pr-3 py-2.5 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white/50 backdrop-blur-sm transition-all"
+                className="block w-full pl-10 pr-3 py-2.5 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white/70 backdrop-blur-md transition-all"
                 placeholder="••••••••"
                 value={formData.password}
                 onChange={handleChange}
               />
             </div>
+            <p className="text-xs text-slate-500 mt-2 font-medium">Must include capital, small, number & symbol.</p>
           </div>
 
           <button
@@ -145,9 +163,9 @@ export default function Register() {
           </button>
         </form>
 
-        <div className="mt-6 text-center text-sm text-slate-500">
+        <div className="mt-6 text-center text-sm text-slate-600 font-medium">
           Already have an account?{' '}
-          <Link to="/login" className="font-semibold text-blue-600 hover:text-blue-500 transition-colors">
+          <Link to="/login" className="font-semibold text-blue-700 hover:text-blue-800 transition-colors">
             Sign in
           </Link>
         </div>
