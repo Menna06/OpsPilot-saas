@@ -1,24 +1,38 @@
-# Logs
-logs
-*.log
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-pnpm-debug.log*
-lerna-debug.log*
+# ===========================
+# Python
+# ===========================
+venv/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
 
-node_modules
-dist
-dist-ssr
-*.local
+# ===========================
+# Environment Variables
+# ===========================
+.env
 
-# Editor directories and files
-.vscode/*
-!.vscode/extensions.json
-.idea
+# ===========================
+# Databases
+# ===========================
+*.sqlite3
+*.db
+opspilot.db
+
+# ===========================
+# Frontend
+# ===========================
+node_modules/
+dist/
+
+# ===========================
+# IDE
+# ===========================
+.vscode/
+.idea/
+
+# ===========================
+# macOS
+# ===========================
 .DS_Store
-*.suo
-*.ntvs*
-*.njsproj
-*.sln
-*.sw?
